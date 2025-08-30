@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Resume - Saravanan (SAKA)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Professional (Light beige background, dark gray text, muted teal accent) -->
+    <!-- Application Structure Plan: A single-page app with a main navigation bar (Overview, Timeline, Skills). The core is an interactive vertical timeline for professional experience, where users click a job to see details. This breaks down the long resume into manageable, interactive sections, allowing non-linear exploration which is ideal for recruiters. -->
+    <!-- Visualization & Content Choices: Summary -> Inform -> Text Block. Overall Skills -> Inform -> Donut Chart (Chart.js) for a quick overview of expertise areas. Experience -> Change over Time -> Interactive HTML/CSS Vertical Timeline (JS for click-to-expand details) to make career progression engaging. Detailed Skills -> Organize/Compare -> Bar Chart (Chart.js) + Interactive Filters to let users drill down into specific tech stacks. This avoids a static wall of text. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF5;
+            color: #333D42;
+        }
+        .nav-link {
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #14B8A6;
+            border-bottom-color: #14B8A6;
+        }
+        .timeline-item-content {
+            transition: max-height 0.7s ease-in-out, opacity 0.5s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .timeline-item-content.open {
+            max-height: 1000px;
+            opacity: 1;
+        }
+        .skill-btn.active {
+            background-color: #14B8A6;
+            color: white;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            max-height: 320px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Saravanan (SAKA)</h1>
+                <p class="text-sm text-gray-600">Staff Full Stack Software Engineer / AI Engineer</p>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a class="nav-link text-gray-600 font-medium border-b-2 border-transparent pb-1" data-section="overview">Overview</a>
+                <a class="nav-link text-gray-600 font-medium border-b-2 border-transparent pb-1" data-section="timeline">Timeline</a>
+                <a class="nav-link text-gray-600 font-medium border-b-2 border-transparent pb-1" data-section="skills">Skills</a>
+            </div>
+             <div class="md:hidden">
+                <select id="mobile-nav" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block w-full p-2.5">
+                    <option value="overview">Overview</option>
+                    <option value="timeline">Timeline</option>
+                    <option value="skills">Skills</option>
+                </select>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+
+        <section id="overview" class="app-section space-y-12">
+            <div>
+                <h2 class="text-3xl font-bold mb-4 text-center">Career Overview</h2>
+                <p class="text-lg text-gray-700 max-w-4xl mx-auto text-center leading-relaxed">
+                    Highly experienced Staff Full Stack Software Engineer with a proven track record in delivering innovative AI-powered solutions. Expertise in implementing conversational AI workflows for customer support, leveraging technology for content creation, publishing, sales lead identification, and customer engagement in MarTech and Omni Channel. Proven ability to create profile-based shopping experiences and drive order value with personalized retail experiences. Proficient in Copilot, Azure Foundry, Azure AI services, Adobe Experience Manager, and Microsoft integrations to enhance customer engagement and drive business outcomes.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-8 items-center">
+                <div class="md:col-span-3">
+                    <h3 class="text-2xl font-bold mb-4 text-center md:text-left">Core Expertise</h3>
+                    <div class="space-y-4 text-gray-700">
+                         <p>This chart provides a high-level visual breakdown of my primary skill areas, showcasing the depth of my experience across different technological domains. Hover over each segment to see the specific category. This distribution reflects a strong foundation in backend development, complemented by significant expertise in AI, Cloud Infrastructure, and modern development practices.</p>
+                         <div class="flex items-start space-x-4">
+                             <span class="text-teal-500 font-bold text-xl mt-1">→</span>
+                             <p><strong class="font-semibold text-gray-800">AI & Chatbots:</strong> Core strength in developing enterprise-grade conversational bots using Azure AI and Copilot Studio.</p>
+                         </div>
+                         <div class="flex items-start space-x-4">
+                              <span class="text-teal-500 font-bold text-xl mt-1">→</span>
+                             <p><strong class="font-semibold text-gray-800">Backend & Web Development:</strong> Expertise in Java (Spring Boot), Python (FastAPI), and .NET to build scalable microservices and APIs.</p>
+                         </div>
+                         <div class="flex items-start space-x-4">
+                              <span class="text-teal-500 font-bold text-xl mt-1">→</span>
+                             <p><strong class="font-semibold text-gray-800">Cloud, DevOps & Security:</strong> Proficient with Azure and GCP, containerization (Docker, AKS), CI/CD, and implementing robust security protocols (OAuth2, RBAC).</p>
+                         </div>
+                    </div>
+                </div>
+                <div class="md:col-span-2">
+                    <div class="chart-container max-w-sm mx-auto">
+                        <canvas id="skillsDonutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="timeline" class="app-section hidden">
+             <h2 class="text-3xl font-bold mb-8 text-center">Professional Timeline</h2>
+             <p class="text-lg text-gray-700 max-w-4xl mx-auto text-center leading-relaxed mb-12">
+                This interactive timeline chronicles my career progression. Each entry represents a significant role, detailing the key responsibilities and technologies I worked with. Click on any job title to expand the section and explore the specific accomplishments and the technical environment of that position. This provides a clear view of how my skills have evolved over 15+ years.
+             </p>
+            <div class="relative max-w-4xl mx-auto">
+                <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 bg-gray-200"></div>
+                <div id="timeline-container" class="space-y-12"></div>
+            </div>
+        </section>
+
+        <section id="skills" class="app-section hidden">
+            <h2 class="text-3xl font-bold mb-8 text-center">Technical Skills Deep Dive</h2>
+            <p class="text-lg text-gray-700 max-w-4xl mx-auto text-center leading-relaxed mb-12">
+                Explore a detailed breakdown of my technical capabilities. The bar chart visualizes the breadth of my skills across different categories. Use the filter buttons to select a specific category and view the corresponding technologies I am proficient in. This section allows for a focused review of the tools and frameworks I leverage to build modern applications.
+            </p>
+            <div class="text-center mb-8 space-x-2 space-y-2" id="skill-filters"></div>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-8 items-center">
+                 <div class="md:col-span-2 order-2 md:order-1">
+                    <ul id="skill-list" class="space-y-2"></ul>
+                 </div>
+                 <div class="md:col-span-3 order-1 md:order-2">
+                     <div class="chart-container max-w-2xl mx-auto">
+                        <canvas id="skillsBarChart"></canvas>
+                    </div>
+                 </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const resumeData = {
+                summary: `Highly experienced Staff Full Stack Software Engineer with a proven track record in delivering innovative AI-powered solutions. Expertise in implementing conversational AI workflows for customer support, leveraging technology for content creation, publishing, sales lead identification, and customer engagement in MarTech and Omni Channel. Proven ability to create profile-based shopping experiences and drive order value with personalized retail experiences. Proficient in Copilot, Azure Foundry, Azure AI services, Adobe Experience Manager, and Microsoft integrations to enhance customer engagement and drive business outcomes.`,
+                experience: [
+                    {
+                        company: 'Microsoft',
+                        role: 'Staff Full Stack Software Engineer',
+                        dates: '2019 – Current',
+                        location: 'Redmond, WA',
+                        title: 'AI-Powered Conversational Bot',
+                        description: [
+                            'Designed, developed, and deployed an AI-powered conversational bot integrated with Microsoft Teams, Dynamics 365, SharePoint, and web applications.',
+                            'Developed a Zero Dev Platform for stakeholders to self-serve RAG pipelines for LLM by adding/updating data index and prompts based on customer and application context.',
+                            'Engineered conversational workflows using ChatBot, Semantic Kernel, Azure AI, Cognitive Services, and Copilot SDK.',
+                            'Designed and implemented dynamic enterprise prompt engineering for ChatBot, tailored to customer context, role, and region.',
+                            'Developed RBAC-based customer context to control access to different levels of information within LLM and data feeds.',
+                            'Contributed to an ROI of $100k+ annually, facilitating 20k AI-based support ticket creations and reducing 4000+ engineering hours.',
+                            'Improved customer support efficiency by automating and routing ticket creation workflows, saving $20,000/week.',
+                            'Reduced support ticket volume by 30% by offering questions and answers through a knowledge base and LLM.'
+                        ],
+                        environment: 'Azure AI, OpenAI GPT-4, Semantic Kernel, Copilot SDK, TypeScript (React), Python (FastAPI), Java (Spring Boot), Cosmos DB, Redis, Azure Table, Vector Search, Microsoft Graph, REST, GraphQL, Azure Functions, OAuth2, Managed Identity, SSO.'
+                    },
+                    {
+                        company: 'Microsoft',
+                        role: 'Staff Full Stack Software Engineer',
+                        dates: '2019 – 2023',
+                        location: 'Redmond, WA',
+                        title: 'AI-Powered MarTech - Adobe AEM',
+                        description: [
+                            'Engineered an AI-assisted content generation system and an intuitive drag-and-drop interface with pre-built templates, enabling high-quality, efficient content creation without coding knowledge.',
+                            'Developed a one-click publishing solution with built-in version control and scheduling, facilitating instant content updates across multiple channels.',
+                            'Integrated AI-driven insights to provide deep analytics on content performance and user behavior, supported by customizable dashboards and predictive analytics.',
+                            'Engineered multilingual publish workflows that bind machine and human-translated content, saving approximately 40 hours per page, translating to a cost savings of approximately $2,400 per page.',
+                            'Developed automated publish workflows with RBAC to ensure proper authentication and authorization approvals, preventing accidental publishing.'
+                        ],
+                        environment: 'Adobe Experience Manager (Sites, Assets), Java 11, Adobe Analytics, Microsoft Cognitive Services, Azure AI, Managed Identity, REST API.'
+                    },
+                    {
+                        company: 'Macys',
+                        role: 'Lead Full Stack Developer - Customer Domain',
+                        dates: '2012 – 2019',
+                        location: 'San Francisco, CA',
+                        title: 'Enhanced Customer Engagement',
+                        description: [
+                            'Designed and developed a robust customer domain empowering users to manage profiles, preferences, and interactions.',
+                            'Successfully integrated CITIBank services for seamless profile synchronization between Macy\'s and CITI platforms.',
+                            'Developed and deployed notification features for order confirmation, statement summaries, and personalized rewards based on purchase value.',
+                            'Implemented profile creation via QR code and deep links for faster onboarding and simplified password reset methods.',
+                            'Built order history and tracking module with real-time shipment updates.',
+                            'Managed automated transactional emails for password resets and account verification, as well as personalized marketing emails.',
+                            'Migrated legacy systems to a SpringBoot microservices architecture, enhancing scalability and maintainability.'
+                        ],
+                        environment: 'SpringBoot (Java 8), React (JavaScript), REST APIs, Cassandra, Oracle, Google Cloud Platform, Authentication & validation mechanisms.'
+                    },
+                     {
+                        company: 'Aspire Systems',
+                        role: 'Technical Leader',
+                        dates: '2008-2012',
+                        location: 'Chennai, IN',
+                        title: 'Technical Leadership & Mentoring',
+                        description: [
+                            'Provided technical guidance and mentorship to a team of 10+ engineers, ensuring adherence to coding standards and best practices.',
+                            'Oversaw the technical architecture and design of test automation frameworks.',
+                            'Implemented unit, integration, and UI testing with JUnit, TestNG, Selenium, and built mobile automation scripts using Appium.',
+                            'Optimized test execution cycles with CI/CD automation pipelines.',
+                            'Acted as a bridge between onshore and offshore teams to ensure seamless project delivery.'
+                        ],
+                        environment: 'Java, TestNG, JUnit, Selenium, Appium, Test Automation Frameworks, Leadership & Mentoring Focus.'
+                    },
+                ],
+                skills: {
+                    'AI & Chatbots': ['M365 Agent SDK', 'Azure OpenAI', 'Azure AI Search', 'Microsoft Teams Apps', 'Copilot Studio', 'Azure AI Foundry', 'GPT4.0', 'GPT3.0 Turbo', 'Semantic Kernel', 'MCP', 'RAG'],
+                    'Cloud Platforms': ['Azure', 'Google Cloud', 'AKS'],
+                    'Web & API Development': ['React - TypeScript', 'SpringBoot-Java8', 'FastAPI-Python', 'Azure Functions', '.Net Core 8', 'REST', 'GraphQL'],
+                    'DevOps & Containers': ['Docker', 'Azure Kubernetes', 'GitHub', 'CI/CD'],
+                    'Security & Auth': ['Managed Identity', 'OAuth2', 'RBAC'],
+                    'Testing & QA': ['Rest Assure', 'Playwright', 'BDD', 'TDD', 'JUnit', 'Selenium', 'TestNG', 'Appium', 'Unit', 'Nunit', 'Mockito'],
+                    'Content & MarTech': ['Adobe Experience Manager', 'SharePoint', 'Dynamics 365', 'Cognitive Services'],
+                    'Databases & Indexing': ['Cosmos DB', 'Redis', 'Cassandra', 'Oracle', 'Azure Table'],
+                    'Programming Languages': ['Java', 'Python', 'C#', 'TypeScript', 'JavaScript']
+                }
+            };
+
+            const sections = document.querySelectorAll('.app-section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileNav = document.getElementById('mobile-nav');
+
+            function showSection(sectionId) {
+                sections.forEach(section => {
+                    section.classList.toggle('hidden', section.id !== sectionId);
+                });
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.section === sectionId);
+                });
+                if(mobileNav.value !== sectionId) {
+                    mobileNav.value = sectionId;
+                }
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection(e.target.dataset.section);
+                });
+            });
+
+            mobileNav.addEventListener('change', (e) => {
+                 showSection(e.target.value);
+            });
+
+            showSection('overview');
+
+            function createDonutChart() {
+                const ctx = document.getElementById('skillsDonutChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['AI & Chatbots', 'Web & API Dev', 'Cloud & DevOps', 'Databases', 'Testing & QA'],
+                        datasets: [{
+                            label: 'Core Expertise',
+                            data: [11, 6, 6, 5, 8],
+                            backgroundColor: [
+                                'rgba(20, 184, 166, 0.7)',
+                                'rgba(59, 130, 246, 0.7)',
+                                'rgba(234, 179, 8, 0.7)',
+                                'rgba(249, 115, 22, 0.7)',
+                                'rgba(139, 92, 246, 0.7)'
+                            ],
+                            borderColor: '#FDFBF5',
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: { size: 12, family: 'Inter' }
+                                }
+                            },
+                            tooltip: {
+                                bodyFont: { size: 12, family: 'Inter' },
+                                titleFont: { size: 14, family: 'Inter' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function populateTimeline() {
+                const container = document.getElementById('timeline-container');
+                resumeData.experience.forEach((job, index) => {
+                    const isLeft = index % 2 === 0;
+                    const item = document.createElement('div');
+                    item.className = `relative flex items-center ${isLeft ? 'justify-start' : 'justify-end'}`;
+
+                    const contentHtml = `
+                        <div class="w-1/2 ${isLeft ? 'pr-8' : 'pl-8 text-right'}">
+                            <div class="bg-white p-6 rounded-lg shadow-md cursor-pointer timeline-card border border-gray-100">
+                                <h3 class="font-bold text-xl text-teal-600">${job.role}</h3>
+                                <p class="font-semibold text-gray-700">${job.company}</p>
+                                <p class="text-sm text-gray-500">${job.dates} | ${job.location}</p>
+                                <p class="text-gray-600 mt-2">${job.title}</p>
+                                <div class="timeline-item-content mt-4 text-left">
+                                    <ul class="list-disc list-inside space-y-2 text-gray-600">
+                                        ${job.description.map(d => `<li>${d}</li>`).join('')}
+                                    </ul>
+                                    <p class="mt-4 text-sm"><strong class="font-semibold text-gray-800">Environment:</strong> <span class="text-gray-600">${job.environment}</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute w-4 h-4 bg-teal-500 rounded-full left-1/2 transform -translate-x-1/2 border-4 border-white"></div>
+                    `;
+                    item.innerHTML = contentHtml;
+                    container.appendChild(item);
+
+                    item.querySelector('.timeline-card').addEventListener('click', function() {
+                        this.querySelector('.timeline-item-content').classList.toggle('open');
+                    });
+                });
+            }
+
+            let skillsBarChart;
+            function createOrUpdateBarChart(filteredData) {
+                const ctx = document.getElementById('skillsBarChart').getContext('2d');
+                const labels = Object.keys(filteredData);
+                const data = labels.map(label => filteredData[label].length);
+
+                if (skillsBarChart) {
+                    skillsBarChart.data.labels = labels;
+                    skillsBarChart.data.datasets[0].data = data;
+                    skillsBarChart.update();
+                    return;
+                }
+
+                skillsBarChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Number of Skills',
+                            data: data,
+                            backgroundColor: 'rgba(20, 184, 166, 0.6)',
+                            borderColor: 'rgba(20, 184, 166, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            function populateSkills() {
+                const filtersContainer = document.getElementById('skill-filters');
+                const listContainer = document.getElementById('skill-list');
+                const allCategories = ['All', ...Object.keys(resumeData.skills)];
+                
+                allCategories.forEach(category => {
+                    const button = document.createElement('button');
+                    button.textContent = category;
+                    button.className = 'skill-btn px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-full hover:bg-gray-50 transition';
+                    if (category === 'AI & Chatbots') {
+                        button.classList.add('active');
+                    }
+                    button.addEventListener('click', () => {
+                        document.querySelectorAll('.skill-btn').forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        filterSkills(category);
+                    });
+                    filtersContainer.appendChild(button);
+                });
+                filterSkills('AI & Chatbots');
+            }
+            
+            function filterSkills(category) {
+                let filteredSkillsData = {};
+                let skillsToList = [];
+
+                if (category !== 'All') {
+                   filteredSkillsData = { [category]: resumeData.skills[category] };
+                   skillsToList = resumeData.skills[category];
+                } else {
+                   filteredSkillsData = resumeData.skills;
+                   skillsToList = Object.values(resumeData.skills).flat();
+                }
+                
+                const listContainer = document.getElementById('skill-list');
+                listContainer.innerHTML = '';
+                 skillsToList.forEach(skill => {
+                    const li = document.createElement('li');
+                    li.className = 'bg-teal-50 text-teal-800 text-sm font-medium px-3 py-1.5 rounded-full';
+                    li.textContent = skill;
+                    listContainer.appendChild(li);
+                });
+                
+                createOrUpdateBarChart(filteredSkillsData);
+            }
+
+            createDonutChart();
+            populateTimeline();
+            populateSkills();
+        });
+    </script>
+</body>
+</html>
